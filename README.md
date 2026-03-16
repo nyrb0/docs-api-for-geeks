@@ -23,22 +23,6 @@ HTTP 401
 
 ---
 
-## Быстрый старт
-
-```js
-const BASE_URL = 'https://new.kabinet.okuukitebi.edu.kg/api/v1'
-const TOKEN = 'ваш_токен'
-
-const headers = {
-  'Authorization': `Bearer ${TOKEN}`,
-  'Accept': 'application/json'
-}
-
-// Пример запроса
-const res = await fetch(`${BASE_URL}/report/republic`, { headers })
-const data = await res.json()
-```
-
 ---
 
 ## Содержание
@@ -51,6 +35,7 @@ const data = await res.json()
 6. [Список районов](#6-список-районов)
 7. [Район по ID](#7-район-по-id)
 8. [Поиск](#8-поиск)
+9. [Детальный отчёт Д10](#9-детальный-отчёт-д10)
 
 ---
 
@@ -60,13 +45,6 @@ const data = await res.json()
 
 ```
 GET /api/v1/report/republic
-```
-
-**Запрос:**
-
-```js
-const res = await fetch(`${BASE_URL}/report/republic`, { headers })
-const { data, pdf } = await res.json()
 ```
 
 **Ответ:**
@@ -134,21 +112,6 @@ GET /api/v1/schools?q=Манас
 GET /api/v1/schools?region_id=3&q=Манас
 ```
 
-**Запрос:**
-
-```js
-// Все школы
-const res = await fetch(`${BASE_URL}/schools`, { headers })
-
-// Школы одной области
-const res = await fetch(`${BASE_URL}/schools?region_id=3`, { headers })
-
-// Поиск по названию
-const res = await fetch(`${BASE_URL}/schools?q=Манас`, { headers })
-
-const { data, total } = await res.json()
-```
-
 **Ответ:**
 
 ```json
@@ -214,13 +177,6 @@ GET /api/v1/schools/{id}
 |----------|-----|----------|
 | `id`     | int | ID школы |
 
-**Запрос:**
-
-```js
-const res = await fetch(`${BASE_URL}/schools/42`, { headers })
-const { data } = await res.json()
-```
-
 **Ответ:**
 
 ```json
@@ -263,13 +219,6 @@ HTTP 404
 GET /api/v1/regions
 ```
 
-**Запрос:**
-
-```js
-const res = await fetch(`${BASE_URL}/regions`, { headers })
-const { data } = await res.json()
-```
-
 **Ответ:**
 
 ```json
@@ -301,13 +250,6 @@ GET /api/v1/regions/{id}
 | Параметр | Тип | Описание   |
 |----------|-----|------------|
 | `id`     | int | ID области |
-
-**Запрос:**
-
-```js
-const res = await fetch(`${BASE_URL}/regions/3`, { headers })
-const { data, pdf } = await res.json()
-```
 
 **Ответ:**
 
@@ -361,13 +303,6 @@ HTTP 404
 GET /api/v1/districts
 ```
 
-**Запрос:**
-
-```js
-const res = await fetch(`${BASE_URL}/districts`, { headers })
-const { data } = await res.json()
-```
-
 **Ответ:**
 
 ```json
@@ -395,13 +330,6 @@ GET /api/v1/districts/{id}
 | Параметр | Тип | Описание  |
 |----------|-----|-----------|
 | `id`     | int | ID района |
-
-**Запрос:**
-
-```js
-const res = await fetch(`${BASE_URL}/districts/15`, { headers })
-const { data, pdf } = await res.json()
-```
 
 **Ответ:**
 
@@ -468,14 +396,6 @@ GET /api/v1/search?q=<запрос>
 GET /api/v1/search?q=Аламудун
 GET /api/v1/search?q=Манас&type=school
 GET /api/v1/search?q=Чуйская&type=region
-```
-
-**Запрос:**
-
-```js
-const query = encodeURIComponent('Аламудун')
-const res = await fetch(`${BASE_URL}/search?q=${query}&type=all`, { headers })
-const { data, query: q } = await res.json()
 ```
 
 **Ответ:**
@@ -563,88 +483,229 @@ HTTP 422
 
 ---
 
-## Примеры на JavaScript
+## Работа с PDF
 
-### Fetch API
+Поле `pdf.url` в ответах `/report/republic`, `/regions/{id}` и `/districts/{id}` содержит прямую ссылку на PDF-файл.
 
-```js
-const BASE_URL = 'https://new.kabinet.okuukitebi.edu.kg/api/v1'
-const TOKEN = 'ваш_токен'
-
-async function apiRequest(path) {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    headers: {
-      'Authorization': `Bearer ${TOKEN}`,
-      'Accept': 'application/json'
-    }
-  })
-
-  if (!res.ok) {
-    const err = await res.json()
-    throw new Error(err.message || `HTTP ${res.status}`)
-  }
-
-  return res.json()
-}
-
-// Примеры использования
-const republic      = await apiRequest('/report/republic')
-const schools       = await apiRequest('/schools?region_id=3')
-const school        = await apiRequest('/schools/42')
-const regions       = await apiRequest('/regions')
-const region        = await apiRequest('/regions/3')
-const districts     = await apiRequest('/districts')
-const district      = await apiRequest('/districts/15')
-const searchResults = await apiRequest('/search?q=Манас&type=school')
-```
-
-### Axios
-
-```js
-import axios from 'axios'
-
-const api = axios.create({
-  baseURL: 'https://new.kabinet.okuukitebi.edu.kg/api/v1',
-  headers: {
-    'Authorization': 'Bearer ваш_токен',
-    'Accept': 'application/json'
-  }
-})
-
-// Примеры
-const { data: republic }  = await api.get('/report/republic')
-const { data: schools }   = await api.get('/schools', { params: { region_id: 3 } })
-const { data: school }    = await api.get('/schools/42')
-const { data: regions }   = await api.get('/regions')
-const { data: region }    = await api.get('/regions/3')
-const { data: districts } = await api.get('/districts')
-const { data: district }  = await api.get('/districts/15')
-const { data: results }   = await api.get('/search', { params: { q: 'Манас', type: 'school' } })
-```
+- Если `pdf.url` содержит ссылку — файл готов, можно скачать или открыть
+- Если `pdf.url = null` — PDF ещё не сгенерирован на сервере
 
 ---
 
-## Работа с PDF
+## 9. Детальный отчёт Д10
 
-Поле `pdf.url` в ответах `/report/republic`, `/regions/{id}` и `/districts/{id}` содержит прямую ссылку на файл.
+Подробный отчёт по книгам в разрезе классов и предметов. Аналог отчёта Д10 библиотекаря, но через API с возможностью агрегации по любому уровню (школа → район → область → республика).
 
-```js
-const { pdf } = await apiRequest('/regions/3')
+```
+GET /api/v1/report/d10
+```
 
-if (pdf.url) {
-  // Открыть в новой вкладке
-  window.open(pdf.url, '_blank')
+### Query-параметры (все необязательные)
 
-  // Или скачать
-  const a = document.createElement('a')
-  a.href = pdf.url
-  a.download = 'report.pdf'
-  a.click()
+| Параметр      | Тип    | Значения                                        | По умолчанию | Описание                          |
+|---------------|--------|------------------------------------------------|--------------|-----------------------------------|
+| `language`    | string | `all`, `kyrgyz`, `russian`, `uzbek`, `tajik`   | `all`        | Язык книги                        |
+| `recommended` | int    | `0`, `1`                                        | все          | Фильтр по рекомендованным книгам  |
+| `region_id`   | int    | ID из `/regions`                                | —            | Фильтр по области                 |
+| `district_id` | int    | ID из `/districts`                              | —            | Фильтр по району                  |
+| `school_id`   | int    | ID из `/schools`                                | —            | Фильтр по конкретной школе        |
 
-  console.log(`Размер: ${pdf.size_mb} МБ`)
-} else {
-  console.log('PDF пока не готов')
+> **Важно:** параметры передаются через `&`, не через `?`. Правильно: `?region_id=1&language=russian`. Неправильно: `?region_id=1?language=russian`.
+
+### Логика фильтров (приоритет от узкого к широкому)
+
+| Переданные параметры           | Результат                              |
+|-------------------------------|----------------------------------------|
+| `school_id=42`                | Данные одной школы                     |
+| `district_id=15`              | Агрегация по всем школам района        |
+| `region_id=3`                 | Агрегация по всем школам области       |
+| *(ничего)*                    | Агрегация по всей республике           |
+| `district_id=15&language=russian` | Район + только русскоязычные книги |
+| `region_id=3&recommended=1`   | Область + только рекомендованные       |
+
+> Если указаны одновременно `school_id` и `district_id` — используется `school_id` (самый узкий фильтр).
+
+### Примеры запросов
+
+```
+# Вся республика, все книги
+GET /api/v1/report/d10
+
+# Вся республика, только русскоязычные книги
+GET /api/v1/report/d10?language=russian
+
+# Вся республика, только кыргызские рекомендованные
+GET /api/v1/report/d10?language=kyrgyz&recommended=1
+
+# Одна область
+GET /api/v1/report/d10?region_id=3
+
+# Область + язык
+GET /api/v1/report/d10?region_id=3&language=russian
+
+# Один район
+GET /api/v1/report/d10?district_id=15
+
+# Район + рекомендованные + язык
+GET /api/v1/report/d10?district_id=15&language=kyrgyz&recommended=1
+
+# Одна школа
+GET /api/v1/report/d10?school_id=42
+
+# Школа + только русскоязычные
+GET /api/v1/report/d10?school_id=42&language=russian
+
+# Школа + только нерекомендованные
+GET /api/v1/report/d10?school_id=42&recommended=0
+```
+
+### Ответ
+
+```json
+{
+  "data": [
+    {
+      "grade": "1",
+      "count_student": 34000,
+      "subjects": [
+        {
+          "subject_name": "Математика",
+          "count_student": 34000,
+          "count_found": 28500,
+          "usage": 25000,
+          "security_percent": 83.82,
+          "usage_percent": 87.72,
+          "books": [
+            {
+              "name_book_or_author": "Математика - А.Керезбеков",
+              "language": "kyrgyz",
+              "count_found": 15000,
+              "usage": 13500,
+              "security_percent": 44.12,
+              "usage_percent": 90.0
+            },
+            {
+              "name_book_or_author": "Математика - Б.Иванов",
+              "language": "russian",
+              "count_found": 13500,
+              "usage": 11500,
+              "security_percent": 39.71,
+              "usage_percent": 85.19
+            }
+          ]
+        },
+        {
+          "subject_name": "Кыргыз тили",
+          "count_student": 34000,
+          "count_found": 30000,
+          "usage": 28000,
+          "security_percent": 88.24,
+          "usage_percent": 93.33,
+          "books": [
+            {
+              "name_book_or_author": "Кыргыз тили - К.Сартбаев",
+              "language": "kyrgyz",
+              "count_found": 30000,
+              "usage": 28000,
+              "security_percent": 88.24,
+              "usage_percent": 93.33
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": "2",
+      "count_student": 32000,
+      "subjects": []
+    },
+    {
+      "grade": "2-(12)",
+      "count_student": 5000,
+      "subjects": []
+    }
+  ],
+  "filters": {
+    "language": "all",
+    "recommended": null,
+    "region_id": 3,
+    "district_id": null,
+    "school_id": null,
+    "region_name": "Чуйская область"
+  },
+  "total_schools": 245
 }
 ```
 
-> `pdf.url` может быть `null` — в этом случае PDF ещё не сгенерирован на сервере. Просто скрывайте кнопку скачивания если `pdf.url === null`.
+### Структура ответа
+
+**Корневой уровень:**
+
+| Поле            | Тип    | Описание                                       |
+|-----------------|--------|-------------------------------------------------|
+| `data`          | array  | Массив классов с предметами и книгами           |
+| `filters`       | object | Применённые фильтры (включая названия)          |
+| `total_schools` | int    | Сколько школ попало в выборку                   |
+
+**Элемент `data[]` (класс):**
+
+| Поле            | Тип    | Описание                             |
+|-----------------|--------|--------------------------------------|
+| `grade`         | string | Название класса: `"1"`, `"2-(12)"`   |
+| `count_student` | int    | Кол-во учеников в параллели          |
+| `subjects`      | array  | Предметы с книгами                   |
+
+**Элемент `subjects[]` (предмет):**
+
+| Поле               | Тип    | Описание                                                    |
+|--------------------|--------|-------------------------------------------------------------|
+| `subject_name`     | string | Название предмета                                           |
+| `count_student`    | int    | Кол-во учеников (дублирует из класса для удобства)          |
+| `count_found`      | int    | Всего книг в фонде по этому предмету                        |
+| `usage`            | int    | Сколько книг выдано (используется)                           |
+| `security_percent` | float  | % обеспеченности: `(count_found / count_student) × 100`     |
+| `usage_percent`    | float  | % использования: `(usage / count_found) × 100`              |
+| `books`            | array  | Список книг внутри предмета                                  |
+
+**Элемент `books[]` (книга):**
+
+| Поле                  | Тип    | Описание                                             |
+|-----------------------|--------|------------------------------------------------------|
+| `name_book_or_author` | string | Название и автор: `"Математика - А.Керезбеков"`      |
+| `language`            | string | Язык книги: `kyrgyz`, `russian`, `uzbek`, `tajik`    |
+| `count_found`         | int    | Кол-во экземпляров в фонде                           |
+| `usage`               | int    | Кол-во выданных экземпляров                          |
+| `security_percent`    | float  | % обеспеченности этой книгой                         |
+| `usage_percent`       | float  | % использования этой книги                           |
+
+**Объект `filters`:**
+
+| Поле            | Тип          | Описание                             |
+|-----------------|--------------|--------------------------------------|
+| `language`      | string       | Применённый фильтр языка             |
+| `recommended`   | int\|null    | Фильтр рекомендованных               |
+| `region_id`     | int\|null    | ID области                           |
+| `region_name`   | string       | Название области (если указан ID)    |
+| `district_id`   | int\|null    | ID района                            |
+| `district_name` | string       | Название района (если указан ID)     |
+| `school_id`     | int\|null    | ID школы                             |
+| `school_name`   | string       | Название школы (если указан ID)      |
+
+### Порядок классов
+
+Классы всегда отсортированы: `1, 2, 2-(12), 3, 4, 5, 5-(12), 6, 7, 7-(12), 8, 9, 10, 11`
+
+### Ошибки валидации
+
+Если параметры указаны неверно, сервер вернёт `HTTP 422`:
+
+```json
+{
+  "error": "Ошибка валидации параметров",
+  "details": {
+    "region_id": ["Область с таким ID не найдена"],
+    "language": ["Допустимые значения language: all, kyrgyz, russian, uzbek, tajik"]
+  },
+  "hint": "Параметры передаются через & (не ?). Пример: /api/v1/report/d10?region_id=1&language=russian"
+}
+```
